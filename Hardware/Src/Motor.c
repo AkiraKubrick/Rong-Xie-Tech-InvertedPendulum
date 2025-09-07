@@ -1,0 +1,34 @@
+#include "stm32f1xx_hal.h"                // Device header
+#include "PWM.h"
+
+/**
+  * 函    数：直流电机初始化
+  * 参    数：无
+  * 返 回 值：无
+  */
+void Motor_Init(void)
+{
+
+	PWM_Init();													//初始化直流电机的底层PWM
+}
+
+/**
+  * 函    数：直流电机设置速度
+  * 参    数：Speed 要设置的速度，范围：-100~100
+  * 返 回 值：无
+  */
+void Motor_SetPWM(int8_t PWM)
+{
+	if (PWM >= 0)							//如果设置正转的速度值
+	{
+		HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12,GPIO_PIN_RESET);
+		HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13,GPIO_PIN_SET);
+		PWM_SetCompare1(PWM);				//PWM设置为速度值
+	}
+	else									//否则，即设置反转的速度值
+	{
+		HAL_GPIO_WritePin(GPIOB, GPIO_PIN_12,GPIO_PIN_SET);
+		HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13,GPIO_PIN_RESET);
+		PWM_SetCompare1(-PWM);			//PWM设置为负的速度值，因为此时速度值为负数，而PWM只能给正数
+	}
+}
